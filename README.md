@@ -8,8 +8,8 @@ An end-to-end algorithmic prototype combining **Sorting Algorithms**, **Dynamic 
 
 The project features a **full-stack interactive web application** that demonstrates all 5 phases with real-time algorithm execution, interactive HTML5 Canvas road maps, DP state matrices, and live Chart.js performance graphs:
 
+- 🌍 **Public Live Cloudflare Deployment**: [https://blah-files-positioning-committed.trycloudflare.com](https://blah-files-positioning-committed.trycloudflare.com) *(High Speed • No Password • Zero 503)*
 - 🚀 **Local Web Dashboard**: [http://localhost:8000/](http://localhost:8000/) *(Active)*
-- 🌍 **Public Live HTTPS URL**: [https://strong-knives-fry.loca.lt](https://strong-knives-fry.loca.lt) *(Tunnel Password / Host IP: `182.77.70.114`)*
 - 💻 **Standalone / Offline Mode**: Simply open `web/index.html` directly in any web browser.
 - ☁️ **1-Click Cloud Deployment**: Ready for instant deployment on **GitHub Pages**, **Vercel** (`vercel.json` included), or **Netlify** (`netlify.toml` included).
 
