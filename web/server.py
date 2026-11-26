@@ -105,7 +105,19 @@ class CourierWebHandler(http.server.SimpleHTTPRequestHandler):
                 self.wfile.write(content)
                 return
 
-        # 4. Default: Serve index.html
+        # 4. Default: Serve index.html or client_engine.js
+        if path == "/client_engine.js":
+            js_path = os.path.join(current_dir, "client_engine.js")
+            if os.path.exists(js_path):
+                self.send_response(200)
+                self.send_header("Content-Type", "application/javascript; charset=utf-8")
+                with open(js_path, "rb") as f:
+                    content = f.read()
+                self.send_header("Content-Length", str(len(content)))
+                self.end_headers()
+                self.wfile.write(content)
+                return
+
         if path in ["/", "/index.html"]:
             index_path = os.path.join(current_dir, "index.html")
             if os.path.exists(index_path):

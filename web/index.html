@@ -8,6 +8,8 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Chart.js CDN -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Client Engine (Fallback for offline/static deployment) -->
+  <script src="client_engine.js"></script>
   <!-- FontAwesome Icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <style>
@@ -515,11 +517,19 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload)
         });
+        if (!resp.ok) throw new Error("API call failed");
         const res = await resp.json();
         currentData = res;
         renderPipelineResults(res);
+        const pill = document.getElementById('system-status-pill');
+        if (pill) pill.innerHTML = `<span class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span> Python Server Connected`;
       } catch (err) {
-        console.error("Pipeline run error:", err);
+        console.warn("Backend API not reachable. Running high-speed client-side algorithm engine:", err);
+        const res = runClientSidePipeline(payload);
+        currentData = res;
+        renderPipelineResults(res);
+        const pill = document.getElementById('system-status-pill');
+        if (pill) pill.innerHTML = `<span class="w-2 h-2 rounded-full bg-blue-500"></span> In-Browser Engine Active`;
       } finally {
         btn.innerHTML = `<i class="fa-solid fa-play text-xs"></i> <span>Run All Algorithms</span>`;
         btn.disabled = false;

@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "public": true,
+  "cleanUrls": true,
+  "routes": [
+    { "src": "/outputs/(.*)", "dest": "/outputs/$1" },
+    { "src": "/(.*)", "dest": "/web/$1" }
+  ]
+}
