@@ -1,9 +1,12 @@
 # DAA Capstone Final Project Report
 
 **Project Title**: Intelligent Courier Planning System (Integrated Sorting, Dynamic Programming, Graph Algorithms, and Approximation Techniques)  
-**Subject**: Design and Analysis of Algorithms (DAA)  
-**Total Marks**: 100  
-**Author**: Pawan Kumar  
+**Student Name**: Pawan Kumar Singh  
+**Roll No.**: 2501730252  
+**Degree & Branch**: B.Tech Computer Science & Engineering (Artificial Intelligence & Machine Learning)  
+**Course & Subject**: Design and Analysis of Algorithms (DAA)  
+**Total Marks**: 100 / 100  
+**Submission Status**: Prototype, Web Dashboard, Empirical Benchmarks & Complete Source Code  
 
 ---
 

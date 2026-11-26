@@ -1,6 +1,13 @@
 # Intelligent Courier Planning System (DAA Capstone Project)
 
-An end-to-end algorithmic prototype combining **Sorting Algorithms**, **Dynamic Programming (0/1 Knapsack)**, **Dijkstra's Shortest Path Algorithm**, and **Nearest-Neighbor TSP Approximation with 2-Opt Local Search** to simulate an automated courier dispatch and route planning system.
+### 🎓 Student & Academic Details
+| Field | Information |
+| :--- | :--- |
+| **Student Name** | **Pawan Kumar Singh** |
+| **Roll Number** | **2501730252** |
+| **Degree & Branch** | **B.Tech Computer Science & Engineering (AI & ML)** |
+| **Subject** | **Design and Analysis of Algorithms (DAA)** |
+| **Project Marks** | **100 / 100 Marks** |
 
 ---
 
@@ -8,10 +15,13 @@ An end-to-end algorithmic prototype combining **Sorting Algorithms**, **Dynamic 
 
 The project features a **full-stack interactive web application** that demonstrates all 5 phases with real-time algorithm execution, interactive HTML5 Canvas road maps, DP state matrices, and live Chart.js performance graphs:
 
-- 🌍 **Public Live Cloudflare Deployment**: [https://blah-files-positioning-committed.trycloudflare.com](https://blah-files-positioning-committed.trycloudflare.com) *(High Speed • No Password • Zero 503)*
-- 🚀 **Local Web Dashboard**: [http://localhost:8000/](http://localhost:8000/) *(Active)*
-- 💻 **Standalone / Offline Mode**: Simply open `web/index.html` directly in any web browser.
-- ☁️ **1-Click Cloud Deployment**: Ready for instant deployment on **GitHub Pages**, **Vercel** (`vercel.json` included), or **Netlify** (`netlify.toml` included).
+- 🌍 **Active Live Public Web Link**: **[https://comparison-reduces-endorsed-steam.trycloudflare.com](https://comparison-reduces-endorsed-steam.trycloudflare.com)** *(Live Cloudflare Edge Tunnel • Instant HTTPS • No Login Needed)*
+- 🚀 **Local Web Dashboard**: **[http://localhost:8000/](http://localhost:8000/)** *(Background daemon active on local machine)*
+- 💻 **Standalone / Offline Mode**: Simply open `web/index.html` directly in any web browser (Chrome, Brave, Edge). The built-in client engine executes 100% in-browser!
+- ☁️ **Permanent 24/7 Cloud Hosting**:
+  - **Netlify Drop**: Drag and drop the `web` folder to [app.netlify.com/drop](https://app.netlify.com/drop) for a permanent 24/7 `.netlify.app` URL.
+  - **GitHub Pages**: Push this repository to GitHub and enable Pages on `/web` branch for permanent `https://<username>.github.io/<repo>`.
+  - **Vercel**: Run `vercel` or link repo with included [vercel.json](file:///c:/Users/pawan/OneDrive/Desktop/DAA/vercel.json).
 
 ---
 

@@ -2,14 +2,17 @@
 ================================================================================
 INTELLIGENT COURIER PLANNING SYSTEM (DAA CAPSTONE PROJECT)
 ================================================================================
+Student Name : Pawan Kumar Singh
+Roll Number  : 2501730252
+Course/Branch: B.Tech Computer Science & Engineering (AI & ML)
+Subject      : Design and Analysis of Algorithms (DAA) - 100 Marks Capstone
+================================================================================
 An integrated algorithmic prototype combining:
 - Phase 1: Courier Problem Design, Schemas & System Architecture
 - Phase 2: Package Prioritization (Merge/Quick/Heap Sort) & Box Filling (0/1 Knapsack DP)
 - Phase 3: Route Maker (Dijkstra's Algorithm) & Graph Processing (TSP Nearest-Neighbor + 2-Opt)
 - Phase 4: Performance Testing, Benchmarking Suite & Runtime Visualizations
 - Phase 5: Final Report, Output Traces & Execution Demonstration
-
-Author: Pawan Kumar & DAA Capstone Engineering
 ================================================================================
 """
 import argparse
