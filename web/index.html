@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Intelligent Courier Planning System | DAA Capstone</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+    body { font-family: 'Inter', sans-serif; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .badge-glow { box-shadow: 0 0 12px rgba(59, 130, 246, 0.4); }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-50 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-600 flex items-center justify-center text-white shadow-md shadow-blue-500/20">
+          <i class="fa-solid fa-truck-fast text-lg"></i>
+        </div>
+        <div>
+          <h1 class="text-lg font-bold tracking-tight text-slate-900 flex items-center gap-2">
+            Intelligent Courier Planning System
+            <span class="text-xs px-2 py-0.5 rounded-full font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200">
+              100 Marks Capstone
+            </span>
+          </h1>
+          <p class="text-xs text-slate-500">Design & Analysis of Algorithms • Sorting, Knapsack DP, Dijkstra & TSP</p>
+        </div>
+      </div>
+      <div class="flex items-center space-x-3">
+        <span id="system-status-pill" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-green-50 text-green-700 border border-green-200">
+          <span class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span> Ready
+        </span>
+        <button id="btn-run-all" onclick="runPipeline()" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition-all shadow-blue-500/20 hover:scale-[1.02]">
+          <i class="fa-solid fa-play text-xs"></i>
+          <span>Run All Algorithms</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Control & Configuration Bar -->
+  <section class="bg-slate-100/80 border-b border-slate-200 py-3">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex flex-wrap items-center gap-4">
+        <!-- Dataset Selector -->
+        <div class="flex items-center gap-2">
+          <label class="text-xs font-semibold uppercase tracking-wider text-slate-500">Dataset:</label>
+          <select id="select-dataset" onchange="onDatasetChange()" class="bg-white border border-slate-300 text-slate-700 text-xs rounded-lg px-2.5 py-1.5 font-medium focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option value="small" selected>Small (10 Parcels, 6 Nodes)</option>
+            <option value="large">Large (50 Parcels, 15 Nodes)</option>
+          </select>
+        </div>
+
+        <!-- Sorting Algorithm -->
+        <div class="flex items-center gap-2">
+          <label class="text-xs font-semibold uppercase tracking-wider text-slate-500">Sorting:</label>
+          <select id="select-sort-algo" class="bg-white border border-slate-300 text-slate-700 text-xs rounded-lg px-2.5 py-1.5 font-medium focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option value="quick" selected>Quick Sort (Median-of-3)</option>
+            <option value="merge">Merge Sort (O(n log n))</option>
+            <option value="heap">Heap Sort (Max-Heap)</option>
+          </select>
+        </div>
+
+        <!-- Capacity Slider -->
+        <div class="flex items-center gap-2">
+          <label class="text-xs font-semibold uppercase tracking-wider text-slate-500">Van Payload:</label>
+          <input type="range" id="input-capacity-slider" min="10" max="150" value="25" step="5" oninput="updateCapacityLabel(this.value)" class="w-24 accent-blue-600">
+          <span id="capacity-val-label" class="text-xs font-bold text-slate-700 font-mono w-12">25 kg</span>
+        </div>
+
+        <!-- 2-Opt Heuristic Switch -->
+        <label class="flex items-center gap-2 cursor-pointer text-xs font-medium text-slate-600">
+          <input type="checkbox" id="check-2opt" checked class="rounded border-slate-300 text-blue-600 focus:ring-blue-500">
+          <span>Apply 2-Opt Route Search</span>
+        </label>
+      </div>
+
+      <!-- Quick Metrics Pills -->
+      <div class="flex items-center gap-3 text-xs">
+        <div class="px-2.5 py-1 rounded-md bg-white border border-slate-200">
+          <span class="text-slate-500">Execution Time:</span>
+          <span id="stat-total-time" class="font-bold text-blue-600 ml-1">-- ms</span>
+        </div>
+        <div class="px-2.5 py-1 rounded-md bg-white border border-slate-200">
+          <span class="text-slate-500">DP Utility:</span>
+          <span id="stat-total-val" class="font-bold text-emerald-600 ml-1">--</span>
+        </div>
+        <div class="px-2.5 py-1 rounded-md bg-white border border-slate-200">
+          <span class="text-slate-500">Tour Dist:</span>
+          <span id="stat-total-dist" class="font-bold text-amber-600 ml-1">-- km</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Navigation Tabs -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-4 w-full">
+    <div class="border-b border-slate-200">
+      <nav class="flex space-x-6 text-sm font-medium">
+        <button onclick="switchTab('dashboard')" id="tab-btn-dashboard" class="tab-button border-b-2 border-blue-600 text-blue-600 py-3 px-1 flex items-center gap-2 font-semibold">
+          <i class="fa-solid fa-gauge-high"></i> Overview Dashboard
+        </button>
+        <button onclick="switchTab('manifest')" id="tab-btn-manifest" class="tab-button border-b-2 border-transparent text-slate-500 hover:text-slate-700 py-3 px-1 flex items-center gap-2">
+          <i class="fa-solid fa-box-archive"></i> Phase 1 & 2: Manifest & DP Knapsack
+        </button>
+        <button onclick="switchTab('routing')" id="tab-btn-routing" class="tab-button border-b-2 border-transparent text-slate-500 hover:text-slate-700 py-3 px-1 flex items-center gap-2">
+          <i class="fa-solid fa-route"></i> Phase 3: Route Maker & Interactive Map
+        </button>
+        <button onclick="switchTab('benchmarks')" id="tab-btn-benchmarks" class="tab-button border-b-2 border-transparent text-slate-500 hover:text-slate-700 py-3 px-1 flex items-center gap-2">
+          <i class="fa-solid fa-chart-line"></i> Phase 4: Runtime Performance
+        </button>
+        <button onclick="switchTab('report')" id="tab-btn-report" class="tab-button border-b-2 border-transparent text-slate-500 hover:text-slate-700 py-3 px-1 flex items-center gap-2">
+          <i class="fa-solid fa-file-lines"></i> Phase 5: Capstone Report
+        </button>
+      </nav>
+    </div>
+  </div>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- ================================================================= -->
+    <!-- TAB 1: OVERVIEW DASHBOARD -->
+    <!-- ================================================================= -->
+    <div id="tab-dashboard" class="space-y-6">
+      <!-- 4 Stat Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <!-- Card 1: Sorting -->
+        <div class="bg-white rounded-xl p-5 border border-slate-200 shadow-sm">
+          <div class="flex items-center justify-between text-slate-500 text-xs font-semibold uppercase tracking-wider">
+            <span>Phase 2: Sorting</span>
+            <i class="fa-solid fa-arrow-down-short-wide text-blue-500 text-sm"></i>
+          </div>
+          <div class="mt-2 flex items-baseline gap-2">
+            <span id="dash-sort-time" class="text-2xl font-extrabold text-slate-900 font-mono">0.038</span>
+            <span class="text-xs text-slate-500">ms</span>
+          </div>
+          <p id="dash-sort-info" class="text-xs text-slate-500 mt-1">Quick Sort O(n log n) stable partition</p>
+        </div>
+
+        <!-- Card 2: 0/1 Knapsack DP -->
+        <div class="bg-white rounded-xl p-5 border border-slate-200 shadow-sm">
+          <div class="flex items-center justify-between text-slate-500 text-xs font-semibold uppercase tracking-wider">
+            <span>Phase 2: Box Filling</span>
+            <i class="fa-solid fa-box text-emerald-500 text-sm"></i>
+          </div>
+          <div class="mt-2 flex items-baseline gap-2">
+            <span id="dash-dp-value" class="text-2xl font-extrabold text-emerald-600 font-mono">754</span>
+            <span class="text-xs text-slate-500">utility pts</span>
+          </div>
+          <p id="dash-dp-weight" class="text-xs text-slate-500 mt-1">25 / 25 kg packed (100% full)</p>
+        </div>
+
+        <!-- Card 3: Dijkstra Shortest Path -->
+        <div class="bg-white rounded-xl p-5 border border-slate-200 shadow-sm">
+          <div class="flex items-center justify-between text-slate-500 text-xs font-semibold uppercase tracking-wider">
+            <span>Phase 3: Dijkstra</span>
+            <i class="fa-solid fa-diagram-project text-indigo-500 text-sm"></i>
+          </div>
+          <div class="mt-2 flex items-baseline gap-2">
+            <span id="dash-dijkstra-dest" class="text-2xl font-extrabold text-indigo-600 font-mono">4</span>
+            <span class="text-xs text-slate-500">stops mapped</span>
+          </div>
+          <p class="text-xs text-slate-500 mt-1">Min-Heap O((V+E) log V) shortest trees</p>
+        </div>
+
+        <!-- Card 4: TSP Route Length -->
+        <div class="bg-white rounded-xl p-5 border border-slate-200 shadow-sm">
+          <div class="flex items-center justify-between text-slate-500 text-xs font-semibold uppercase tracking-wider">
+            <span>Phase 3: Delivery Tour</span>
+            <i class="fa-solid fa-road text-amber-500 text-sm"></i>
+          </div>
+          <div class="mt-2 flex items-baseline gap-2">
+            <span id="dash-tsp-dist" class="text-2xl font-extrabold text-amber-600 font-mono">36.3</span>
+            <span class="text-xs text-slate-500">km total</span>
+          </div>
+          <p id="dash-tsp-seq" class="text-xs text-slate-500 mt-1 truncate">0 → 5 → 3 → 1 → 4 → 0</p>
+        </div>
+      </div>
+
+      <!-- Quick Interactive Map Preview & Live Tour Manifest -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Interactive Canvas Map Preview -->
+        <div class="lg:col-span-2 bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+              <i class="fa-solid fa-map-location-dot text-blue-600"></i>
+              Spatial Delivery Map (HTML5 Canvas Interactive Simulation)
+            </h2>
+            <span class="text-xs text-slate-500 bg-slate-100 px-2.5 py-1 rounded-md">Live GPS Coordinates</span>
+          </div>
+          <div class="relative w-full h-[360px] bg-slate-900 rounded-lg overflow-hidden border border-slate-800">
+            <canvas id="quick-canvas-map" class="w-full h-full block"></canvas>
+            <div class="absolute bottom-2 left-2 bg-slate-800/90 backdrop-blur px-3 py-1.5 rounded text-[11px] text-slate-300 border border-slate-700 flex items-center gap-3">
+              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 bg-amber-400 rounded-sm inline-block"></span> Depot (0)</span>
+              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 bg-emerald-400 rounded-full inline-block"></span> Delivery Stop</span>
+              <span class="flex items-center gap-1"><span class="w-4 h-0.5 bg-blue-400 inline-block"></span> Tour Route</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Selected Tour Manifest Sequence -->
+        <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm flex flex-col">
+          <h2 class="text-sm font-bold text-slate-900 flex items-center gap-2 mb-3">
+            <i class="fa-solid fa-list-check text-emerald-600"></i>
+            Ordered Tour Manifest
+          </h2>
+          <div id="quick-legs-container" class="space-y-2.5 flex-1 overflow-y-auto max-h-[360px] pr-1">
+            <!-- Dynamically populated legs -->
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================================================================= -->
+    <!-- TAB 2: MANIFEST & DP KNAPSACK -->
+    <!-- ================================================================= -->
+    <div id="tab-manifest" class="space-y-6 hidden">
+      <!-- Sorting comparison banner -->
+      <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+        <h3 class="text-sm font-bold text-slate-900 mb-3 flex items-center gap-2">
+          <i class="fa-solid fa-bolt text-amber-500"></i>
+          Sorting Algorithms Performance Comparison (Phase 2)
+        </h3>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-center">
+          <div class="bg-blue-50 border border-blue-200 rounded-lg p-3">
+            <div class="text-xs text-blue-700 font-semibold uppercase">Merge Sort</div>
+            <div id="sort-bench-merge" class="text-lg font-bold text-blue-900 font-mono mt-1">-- ms</div>
+            <div class="text-[11px] text-blue-600 mt-0.5">O(n log n) • Stable</div>
+          </div>
+          <div class="bg-emerald-50 border border-emerald-200 rounded-lg p-3">
+            <div class="text-xs text-emerald-700 font-semibold uppercase">Quick Sort</div>
+            <div id="sort-bench-quick" class="text-lg font-bold text-emerald-900 font-mono mt-1">-- ms</div>
+            <div class="text-[11px] text-emerald-600 mt-0.5">O(n log n) • Median-of-3</div>
+          </div>
+          <div class="bg-purple-50 border border-purple-200 rounded-lg p-3">
+            <div class="text-xs text-purple-700 font-semibold uppercase">Heap Sort</div>
+            <div id="sort-bench-heap" class="text-lg font-bold text-purple-900 font-mono mt-1">-- ms</div>
+            <div class="text-[11px] text-purple-600 mt-0.5">O(n log n) • In-place</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Packed Parcels & Capacity Progress -->
+      <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+              <i class="fa-solid fa-boxes-packing text-blue-600"></i>
+              0/1 Knapsack Optimal Selection (Courier Van Capacity)
+            </h3>
+            <p class="text-xs text-slate-500 mt-0.5">Dynamic Programming selection optimizing utility value without exceeding payload limit.</p>
+          </div>
+          <div class="text-right">
+            <span id="dp-utilization-text" class="text-xs font-bold text-slate-700">25 / 25 kg (100%)</span>
+          </div>
+        </div>
+        <!-- Progress Bar -->
+        <div class="w-full bg-slate-100 rounded-full h-3 overflow-hidden border border-slate-200">
+          <div id="dp-capacity-bar" class="bg-gradient-to-r from-blue-500 to-emerald-500 h-3 rounded-full transition-all duration-500" style="width: 100%"></div>
+        </div>
+
+        <!-- Selected parcels table -->
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-50 text-slate-500 font-semibold uppercase border-b border-slate-200">
+              <tr>
+                <th class="py-2 px-3">Parcel ID</th>
+                <th class="py-2 px-3">Customer</th>
+                <th class="py-2 px-3">Dest Node</th>
+                <th class="py-2 px-3">Weight (kg)</th>
+                <th class="py-2 px-3">Priority</th>
+                <th class="py-2 px-3">Deadline</th>
+                <th class="py-2 px-3">Utility Value</th>
+              </tr>
+            </thead>
+            <tbody id="selected-parcels-tbody" class="divide-y divide-slate-100 font-mono text-slate-700">
+              <!-- Populated via JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Interactive Dynamic Programming State Matrix Table -->
+      <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+              <i class="fa-solid fa-table-cells text-indigo-600"></i>
+              Dynamic Programming Subproblem State Matrix (0/1 DP Table)
+            </h3>
+            <p class="text-xs text-slate-500 mt-0.5">Rows = Considered items $i$; Columns = Sub-capacity $w$ from 0 to $W$.</p>
+          </div>
+          <a href="/outputs/dp_matrix.txt" target="_blank" class="text-xs font-semibold text-blue-600 hover:underline flex items-center gap-1">
+            <i class="fa-solid fa-arrow-up-right-from-square"></i> Raw Matrix File
+          </a>
+        </div>
+        <div class="overflow-x-auto max-h-[300px] border border-slate-200 rounded-lg">
+          <table id="dp-matrix-table" class="w-full text-[11px] font-mono text-center">
+            <!-- Populated via JS -->
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================================================================= -->
+    <!-- TAB 3: ROUTE MAKER & INTERACTIVE MAP -->
+    <!-- ================================================================= -->
+    <div id="tab-routing" class="space-y-6 hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Main Interactive Canvas Map -->
+        <div class="lg:col-span-2 bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+              <i class="fa-solid fa-map-location-dot text-blue-600"></i>
+              Interactive Road Network & TSP Delivery Route
+            </h3>
+            <button onclick="drawCanvasMap()" class="text-xs px-2.5 py-1 bg-slate-100 hover:bg-slate-200 rounded text-slate-700 transition">
+              <i class="fa-solid fa-rotate-right mr-1"></i> Redraw
+            </button>
+          </div>
+          <div class="w-full h-[450px] bg-slate-950 rounded-xl overflow-hidden border border-slate-800 relative">
+            <canvas id="main-canvas-map" class="w-full h-full block"></canvas>
+            <!-- Map Legend Overlay -->
+            <div class="absolute top-3 right-3 bg-slate-900/90 backdrop-blur border border-slate-700 p-3 rounded-lg text-xs space-y-1.5 text-slate-200 shadow-lg">
+              <div class="font-bold text-slate-400 uppercase text-[10px] tracking-wider mb-1">Network Legend</div>
+              <div class="flex items-center gap-2">
+                <span class="w-3 h-3 bg-amber-400 rounded-sm"></span> Central Hub (Depot 0)
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="w-3 h-3 bg-emerald-400 rounded-full"></span> Delivery Destination
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="w-3 h-3 bg-slate-500 rounded-full"></span> Road Intersection Node
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="w-4 h-0.5 bg-blue-500 inline-block"></span> Planned Delivery Vector
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="w-4 h-0.5 border-t border-dashed border-slate-500 inline-block"></span> City Road Network
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Side: Dijkstra Shortest Path Table -->
+        <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm flex flex-col">
+          <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2 mb-3">
+            <i class="fa-solid fa-compass text-indigo-600"></i>
+            Dijkstra Shortest Paths (from Depot)
+          </h3>
+          <div class="overflow-y-auto max-h-[420px] divide-y divide-slate-100 pr-1">
+            <div id="dijkstra-paths-container" class="space-y-3">
+              <!-- Populated via JS -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================================================================= -->
+    <!-- TAB 4: BENCHMARKS -->
+    <!-- ================================================================= -->
+    <div id="tab-benchmarks" class="space-y-6 hidden">
+      <div class="flex items-center justify-between bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+        <div>
+          <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+            <i class="fa-solid fa-chart-simple text-blue-600"></i>
+            Algorithmic Empirical Benchmarking Suite (Phase 4)
+          </h3>
+          <p class="text-xs text-slate-500 mt-1">Measures execution time against input size $N$ and vertices $|V|$ to empirically validate asymptotic theoretical complexities.</p>
+        </div>
+        <button id="btn-run-bench" onclick="runBenchmarksLive()" class="px-3.5 py-1.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold rounded-lg transition flex items-center gap-2">
+          <i class="fa-solid fa-play text-[10px]"></i> Re-Run Benchmarking Suite
+        </button>
+      </div>
+
+      <!-- 4 Chart.js Panels -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Chart 1: Sorting -->
+        <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">1. Sorting Algorithms: O(n log n)</h4>
+          <div class="h-64"><canvas id="chart-sorting"></canvas></div>
+        </div>
+
+        <!-- Chart 2: 0/1 Knapsack DP -->
+        <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">2. 0/1 Knapsack DP: O(N · W)</h4>
+          <div class="h-64"><canvas id="chart-knapsack"></canvas></div>
+        </div>
+
+        <!-- Chart 3: Dijkstra Shortest Path -->
+        <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">3. Dijkstra's Algorithm: O((V+E) log V)</h4>
+          <div class="h-64"><canvas id="chart-dijkstra"></canvas></div>
+        </div>
+
+        <!-- Chart 4: TSP Tour Generation -->
+        <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">4. TSP Route Pipeline (All-Pairs + NN + 2-Opt)</h4>
+          <div class="h-64"><canvas id="chart-tsp"></canvas></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================================================================= -->
+    <!-- TAB 5: REPORT & EVIDENCE -->
+    <!-- ================================================================= -->
+    <div id="tab-report" class="space-y-6 hidden">
+      <div class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm space-y-4">
+        <div class="flex items-center justify-between border-b border-slate-200 pb-4">
+          <div>
+            <h3 class="text-base font-bold text-slate-900">DAA Capstone Academic Report & Deliverables (100 Marks)</h3>
+            <p class="text-xs text-slate-500 mt-1">Formal documentation and evidence mapping for Phases 1 through 5.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <a href="/CAPSTONE_REPORT.md" target="_blank" class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium rounded-lg transition flex items-center gap-1.5">
+              <i class="fa-solid fa-file-arrow-down"></i> Download CAPSTONE_REPORT.md
+            </a>
+            <a href="/outputs/execution_trace.txt" target="_blank" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium rounded-lg transition flex items-center gap-1.5">
+              <i class="fa-solid fa-terminal"></i> View Execution Trace
+            </a>
+          </div>
+        </div>
+
+        <div id="report-content" class="text-xs leading-relaxed text-slate-700 space-y-4 font-sans bg-slate-50 p-6 rounded-lg border border-slate-200 max-h-[600px] overflow-y-auto">
+          <!-- Populated from CAPSTONE_REPORT.md -->
+          <p class="text-slate-400 italic">Loading capstone report preview...</p>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-500">
+    <p>DAA Capstone Evaluation System • Integrated Sorting, Dynamic Programming & Graph Optimization</p>
+  </footer>
+
+  <!-- Client-Side JavaScript Logic -->
+  <script>
+    let currentData = null;
+    let chartSortInstance = null;
+    let chartKnapInstance = null;
+    let chartDijkInstance = null;
+    let chartTspInstance = null;
+
+    function switchTab(tabName) {
+      ['dashboard', 'manifest', 'routing', 'benchmarks', 'report'].forEach(t => {
+        const tabEl = document.getElementById(`tab-${t}`);
+        const btnEl = document.getElementById(`tab-btn-${t}`);
+        if (t === tabName) {
+          tabEl.classList.remove('hidden');
+          btnEl.className = "tab-button border-b-2 border-blue-600 text-blue-600 py-3 px-1 flex items-center gap-2 font-semibold";
+        } else {
+          tabEl.classList.add('hidden');
+          btnEl.className = "tab-button border-b-2 border-transparent text-slate-500 hover:text-slate-700 py-3 px-1 flex items-center gap-2";
+        }
+      });
+      if (tabName === 'routing') {
+        setTimeout(drawCanvasMap, 100);
+      }
+      if (tabName === 'benchmarks' && !chartSortInstance) {
+        initDefaultCharts();
+      }
+    }
+
+    function updateCapacityLabel(val) {
+      document.getElementById('capacity-val-label').innerText = val + " kg";
+    }
+
+    function onDatasetChange() {
+      const ds = document.getElementById('select-dataset').value;
+      const slider = document.getElementById('input-capacity-slider');
+      if (ds === 'large') {
+        slider.value = 80;
+        updateCapacityLabel(80);
+      } else {
+        slider.value = 25;
+        updateCapacityLabel(25);
+      }
+      runPipeline();
+    }
+
+    async function runPipeline() {
+      const btn = document.getElementById('btn-run-all');
+      btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin text-xs"></i> <span>Computing...</span>`;
+      btn.disabled = true;
+
+      const payload = {
+        dataset: document.getElementById('select-dataset').value,
+        capacity: parseInt(document.getElementById('input-capacity-slider').value),
+        sort_algorithm: document.getElementById('select-sort-algo').value,
+        use_2opt: document.getElementById('check-2opt').checked
+      };
+
+      try {
+        const resp = await fetch('/api/run', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const res = await resp.json();
+        currentData = res;
+        renderPipelineResults(res);
+      } catch (err) {
+        console.error("Pipeline run error:", err);
+      } finally {
+        btn.innerHTML = `<i class="fa-solid fa-play text-xs"></i> <span>Run All Algorithms</span>`;
+        btn.disabled = false;
+      }
+    }
+
+    function renderPipelineResults(data) {
+      // 1. Quick Stat Badges
+      document.getElementById('stat-total-time').innerText = data.timing.total_pipeline_ms + " ms";
+      document.getElementById('stat-total-val').innerText = data.knapsack.optimal_value;
+      document.getElementById('stat-total-dist').innerText = data.graph.tour.total_distance_km + " km";
+
+      // 2. Dash Cards
+      document.getElementById('dash-sort-time').innerText = data.timing.sort_ms;
+      document.getElementById('dash-sort-info').innerText = `${data.sorting.algorithm_used.toUpperCase()} Sort O(n log n) stable partition`;
+
+      document.getElementById('dash-dp-value').innerText = data.knapsack.optimal_value;
+      document.getElementById('dash-dp-weight').innerText = `${data.knapsack.total_weight} / ${data.capacity} kg (${data.knapsack.capacity_utilization_pct}% full)`;
+
+      document.getElementById('dash-dijkstra-dest').innerText = data.graph.dijkstra_paths.length;
+      document.getElementById('dash-tsp-dist').innerText = data.graph.tour.total_distance_km;
+      document.getElementById('dash-tsp-seq').innerText = data.graph.tour.sequence.join(" → ");
+
+      // 3. Sorting benchmark banner
+      document.getElementById('sort-bench-merge').innerText = data.timing.merge_sort_ms + " ms";
+      document.getElementById('sort-bench-quick').innerText = data.timing.quick_sort_ms + " ms";
+      document.getElementById('sort-bench-heap').innerText = data.timing.heap_sort_ms + " ms";
+
+      // 4. Knapsack Selection Table & Progress
+      document.getElementById('dp-utilization-text').innerText = `${data.knapsack.total_weight} / ${data.capacity} kg (${data.knapsack.capacity_utilization_pct}%)`;
+      document.getElementById('dp-capacity-bar').style.width = Math.min(100, data.knapsack.capacity_utilization_pct) + "%";
+
+      const tbody = document.getElementById('selected-parcels-tbody');
+      tbody.innerHTML = '';
+      data.knapsack.selected_parcels.forEach(p => {
+        const tr = document.createElement('tr');
+        tr.className = "hover:bg-slate-50 transition";
+        tr.innerHTML = `
+          <td class="py-2 px-3 font-bold text-blue-600">${p.parcel_id}</td>
+          <td class="py-2 px-3 text-slate-800">${p.customer_name}</td>
+          <td class="py-2 px-3"><span class="px-2 py-0.5 bg-slate-100 rounded text-slate-700">Node ${p.destination_node}</span></td>
+          <td class="py-2 px-3 font-bold">${p.weight} kg</td>
+          <td class="py-2 px-3"><span class="px-2 py-0.5 bg-amber-50 text-amber-700 border border-amber-200 rounded">${p.priority}/5</span></td>
+          <td class="py-2 px-3">${p.deadline_hours}h</td>
+          <td class="py-2 px-3 font-bold text-emerald-600">${p.value}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      // 5. Render DP State Matrix Table
+      renderDPTable(data.knapsack.dp_sampled_columns, data.knapsack.dp_matrix_sample);
+
+      // 6. Tour Legs Container
+      const legsDiv = document.getElementById('quick-legs-container');
+      legsDiv.innerHTML = '';
+      data.graph.tour.legs.forEach((leg, i) => {
+        const legItem = document.createElement('div');
+        legItem.className = "flex items-center justify-between p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-xs";
+        legItem.innerHTML = `
+          <div class="flex items-center gap-2">
+            <span class="w-5 h-5 rounded-full bg-blue-100 text-blue-700 font-bold flex items-center justify-center text-[10px]">#${i+1}</span>
+            <span class="font-semibold text-slate-800">Node ${leg.from} → Node ${leg.to}</span>
+          </div>
+          <span class="font-mono font-bold text-slate-700 bg-white px-2 py-0.5 rounded border border-slate-200">${leg.distance_km} km</span>
+        `;
+        legsDiv.appendChild(legItem);
+      });
+
+      // 7. Dijkstra Paths Table
+      const dContainer = document.getElementById('dijkstra-paths-container');
+      dContainer.innerHTML = '';
+      data.graph.dijkstra_paths.forEach(dp => {
+        const card = document.createElement('div');
+        card.className = "p-3 bg-slate-50 border border-slate-200 rounded-lg text-xs space-y-1";
+        card.innerHTML = `
+          <div class="flex items-center justify-between font-semibold text-slate-800">
+            <span>To: Node ${dp.node_id} (${dp.name})</span>
+            <span class="font-mono text-indigo-600 font-bold">${dp.distance_km} km</span>
+          </div>
+          <div class="text-[11px] font-mono text-slate-500">Shortest Path: ${dp.path.join(" → ")}</div>
+        `;
+        dContainer.appendChild(card);
+      });
+
+      // 8. Draw Maps
+      drawCanvasMap();
+    }
+
+    function renderDPTable(cols, rows) {
+      const table = document.getElementById('dp-matrix-table');
+      table.innerHTML = '';
+
+      // Header
+      const thead = document.createElement('thead');
+      thead.className = "bg-slate-100 text-slate-600 border-b border-slate-200 font-bold";
+      let hRow = `<tr><th class="py-2 px-3 text-left">Item / Sub-W</th>`;
+      cols.forEach(c => { hRow += `<th class="py-2 px-2 text-right">w=${c}</th>`; });
+      hRow += `</tr>`;
+      thead.innerHTML = hRow;
+      table.appendChild(thead);
+
+      // Body
+      const tbody = document.createElement('tbody');
+      tbody.className = "divide-y divide-slate-100";
+      rows.forEach(r => {
+        const tr = document.createElement('tr');
+        tr.className = "hover:bg-blue-50/50 transition";
+        let rHTML = `<td class="py-1.5 px-3 text-left font-semibold text-slate-800">${r.item}</td>`;
+        r.values.forEach(v => {
+          rHTML += `<td class="py-1.5 px-2 text-right text-slate-600">${v}</td>`;
+        });
+        tr.innerHTML = rHTML;
+        tbody.appendChild(tr);
+      });
+      table.appendChild(tbody);
+    }
+
+    function drawCanvasMap() {
+      if (!currentData) return;
+      ['quick-canvas-map', 'main-canvas-map'].forEach(id => {
+        const canvas = document.getElementById(id);
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        const width = canvas.width = canvas.parentElement.clientWidth;
+        const height = canvas.height = canvas.parentElement.clientHeight;
+
+        ctx.clearRect(0, 0, width, height);
+
+        const nodes = currentData.graph.nodes;
+        const edges = currentData.graph.edges;
+        const tour = currentData.graph.tour.sequence;
+        const stops = new Set(currentData.knapsack.selected_parcels.map(p => p.destination_node));
+
+        // Coordinate scaling to fit canvas with padding
+        let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+        nodes.forEach(n => {
+          if (n.x < minX) minX = n.x;
+          if (n.x > maxX) maxX = n.x;
+          if (n.y < minY) minY = n.y;
+          if (n.y > maxY) maxY = n.y;
+        });
+
+        const pad = 50;
+        const scaleX = (width - pad * 2) / (maxX - minX || 1);
+        const scaleY = (height - pad * 2) / (maxY - minY || 1);
+
+        function toCanvas(x, y) {
+          return {
+            cx: pad + (x - minX) * scaleX,
+            cy: height - (pad + (y - minY) * scaleY)
+          };
+        }
+
+        const nodePos = {};
+        nodes.forEach(n => { nodePos[n.node_id] = toCanvas(n.x, n.y); });
+
+        // 1. Draw Road Network (dashed light slate)
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 1.2;
+        ctx.setLineDash([4, 4]);
+        edges.forEach(e => {
+          const u = nodePos[e.from];
+          const v = nodePos[e.to];
+          if (u && v) {
+            ctx.beginPath();
+            ctx.moveTo(u.cx, u.cy);
+            ctx.lineTo(v.cx, v.cy);
+            ctx.stroke();
+          }
+        });
+        ctx.setLineDash([]);
+
+        // 2. Draw TSP Delivery Tour vectors (Solid glowing blue)
+        ctx.strokeStyle = '#3b82f6';
+        ctx.lineWidth = 3.5;
+        for (let i = 0; i < tour.length - 1; i++) {
+          const u = nodePos[tour[i]];
+          const v = nodePos[tour[i + 1]];
+          if (u && v) {
+            ctx.beginPath();
+            ctx.moveTo(u.cx, u.cy);
+            ctx.lineTo(v.cx, v.cy);
+            ctx.stroke();
+
+            // Draw directional arrow on canvas
+            const angle = Math.atan2(v.cy - u.cy, v.cx - u.cx);
+            const midX = (u.cx + v.cx) / 2;
+            const midY = (u.cy + v.cy) / 2;
+            const headlen = 8;
+            ctx.fillStyle = '#60a5fa';
+            ctx.beginPath();
+            ctx.moveTo(midX, midY);
+            ctx.lineTo(midX - headlen * Math.cos(angle - Math.PI / 6), midY - headlen * Math.sin(angle - Math.PI / 6));
+            ctx.lineTo(midX - headlen * Math.cos(angle + Math.PI / 6), midY - headlen * Math.sin(angle + Math.PI / 6));
+            ctx.fill();
+          }
+        }
+
+        // 3. Draw Nodes
+        nodes.forEach(n => {
+          const pos = nodePos[n.node_id];
+          if (!pos) return;
+
+          if (n.node_id === 0) {
+            // Central Depot: Gold Square
+            ctx.fillStyle = '#f59e0b';
+            ctx.strokeStyle = '#d97706';
+            ctx.lineWidth = 2;
+            ctx.fillRect(pos.cx - 9, pos.cy - 9, 18, 18);
+            ctx.strokeRect(pos.cx - 9, pos.cy - 9, 18, 18);
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 9px Inter, sans-serif';
+            ctx.fillText("DEPOT", pos.cx - 16, pos.cy - 14);
+          } else if (stops.has(n.node_id)) {
+            // Delivery Destination: Emerald Circle
+            ctx.fillStyle = '#10b981';
+            ctx.strokeStyle = '#047857';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(pos.cx, pos.cy, 8, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = '#a7f3d0';
+            ctx.font = 'bold 9px Inter, sans-serif';
+            ctx.fillText(`N${n.node_id}`, pos.cx + 10, pos.cy + 3);
+          } else {
+            // Standard Intersection Node
+            ctx.fillStyle = '#64748b';
+            ctx.beginPath();
+            ctx.arc(pos.cx, pos.cy, 4.5, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        });
+      });
+    }
+
+    async function initDefaultCharts() {
+      // Fetch benchmark data
+      const resp = await fetch('/api/benchmark', { method: 'POST' });
+      const bData = await resp.json();
+
+      // Chart 1: Sorting
+      const ctx1 = document.getElementById('chart-sorting').getContext('2d');
+      chartSortInstance = new Chart(ctx1, {
+        type: 'line',
+        data: {
+          labels: bData.sorting.sizes,
+          datasets: [
+            { label: 'Merge Sort', data: bData.sorting.merge_sort, borderColor: '#2563eb', tension: 0.2 },
+            { label: 'Quick Sort', data: bData.sorting.quick_sort, borderColor: '#ea580c', tension: 0.2 },
+            { label: 'Heap Sort', data: bData.sorting.heap_sort, borderColor: '#059669', tension: 0.2 }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false, scales: { y: { title: { display: true, text: 'Time (ms)' } } } }
+      });
+
+      // Chart 2: Knapsack
+      const ctx2 = document.getElementById('chart-knapsack').getContext('2d');
+      chartKnapInstance = new Chart(ctx2, {
+        type: 'line',
+        data: {
+          labels: bData.knapsack.counts,
+          datasets: [{ label: '0/1 Knapsack DP (W=100kg)', data: bData.knapsack.runtime_ms, borderColor: '#dc2626', backgroundColor: 'rgba(220,38,38,0.1)', fill: true, tension: 0.2 }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, scales: { y: { title: { display: true, text: 'Time (ms)' } } } }
+      });
+
+      // Chart 3: Dijkstra
+      const ctx3 = document.getElementById('chart-dijkstra').getContext('2d');
+      chartDijkInstance = new Chart(ctx3, {
+        type: 'line',
+        data: {
+          labels: bData.graph.nodes,
+          datasets: [{ label: 'Dijkstra Min-Heap', data: bData.graph.dijkstra_ms, borderColor: '#0284c7', tension: 0.2 }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, scales: { y: { title: { display: true, text: 'Time (ms)' } } } }
+      });
+
+      // Chart 4: TSP
+      const ctx4 = document.getElementById('chart-tsp').getContext('2d');
+      chartTspInstance = new Chart(ctx4, {
+        type: 'line',
+        data: {
+          labels: bData.graph.nodes,
+          datasets: [{ label: 'TSP Tour (NN + 2-Opt)', data: bData.graph.tsp_nn_ms, borderColor: '#d97706', tension: 0.2 }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, scales: { y: { title: { display: true, text: 'Time (ms)' } } } }
+      });
+    }
+
+    async function loadReportContent() {
+      try {
+        const resp = await fetch('/CAPSTONE_REPORT.md');
+        const text = await resp.text();
+        document.getElementById('report-content').innerHTML = `<pre class="whitespace-pre-wrap">${text}</pre>`;
+      } catch (e) {
+        console.error("Report load error", e);
+      }
+    }
+
+    // Initialize on window load
+    window.addEventListener('DOMContentLoaded', () => {
+      runPipeline();
+      loadReportContent();
+    });
+    window.addEventListener('resize', drawCanvasMap);
+  </script>
+</body>
+</html>
