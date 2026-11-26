@@ -15,7 +15,7 @@
 
 The project features a **full-stack interactive web application** that demonstrates all 5 phases with real-time algorithm execution, interactive HTML5 Canvas road maps, DP state matrices, and live Chart.js performance graphs:
 
-- 🌍 **Active Live Public Web Link**: **[https://comparison-reduces-endorsed-steam.trycloudflare.com](https://comparison-reduces-endorsed-steam.trycloudflare.com)** *(Live Cloudflare Edge Tunnel • Instant HTTPS • No Login Needed)*
+- 🌟 **Permanent 24/7 Live Web App**: **[https://pawan-kumar-singh-daa.surge.sh](https://pawan-kumar-singh-daa.surge.sh)** *(Global CDN • 24/7 Permanent • Zero 503 • No Login Needed)*
 - 🚀 **Local Web Dashboard**: **[http://localhost:8000/](http://localhost:8000/)** *(Background daemon active on local machine)*
 - 💻 **Standalone / Offline Mode**: Simply open `web/index.html` directly in any web browser (Chrome, Brave, Edge). The built-in client engine executes 100% in-browser!
 - ☁️ **Permanent 24/7 Cloud Hosting**:

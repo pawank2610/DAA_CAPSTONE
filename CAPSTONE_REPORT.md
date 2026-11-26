@@ -7,6 +7,7 @@
 **Course & Subject**: Design and Analysis of Algorithms (DAA)  
 **Total Marks**: 100 / 100  
 **Submission Status**: Prototype, Web Dashboard, Empirical Benchmarks & Complete Source Code  
+**Live Permanent Deployment**: https://pawan-kumar-singh-daa.surge.sh  
 
 ---
 
