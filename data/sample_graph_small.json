@@ -1,0 +1,24 @@
+{
+  "nodes": [
+    {"node_id": 0, "name": "Central Hub (Depot)", "x": 0.0, "y": 0.0},
+    {"node_id": 1, "name": "North Sector Plaza", "x": 2.0, "y": 6.0},
+    {"node_id": 2, "name": "East River District", "x": 7.0, "y": 4.0},
+    {"node_id": 3, "name": "South Tech Park", "x": 5.0, "y": -4.0},
+    {"node_id": 4, "name": "West Heights", "x": -5.0, "y": 3.0},
+    {"node_id": 5, "name": "Metro Commerce Center", "x": -2.0, "y": -5.0}
+  ],
+  "edges": [
+    {"from": 0, "to": 1, "distance_km": 6.3},
+    {"from": 0, "to": 2, "distance_km": 8.1},
+    {"from": 0, "to": 3, "distance_km": 6.4},
+    {"from": 0, "to": 4, "distance_km": 5.8},
+    {"from": 0, "to": 5, "distance_km": 5.4},
+    {"from": 1, "to": 2, "distance_km": 5.4},
+    {"from": 1, "to": 4, "distance_km": 7.6},
+    {"from": 2, "to": 3, "distance_km": 8.2},
+    {"from": 3, "to": 5, "distance_km": 7.1},
+    {"from": 4, "to": 5, "distance_km": 8.5},
+    {"from": 2, "to": 5, "distance_km": 12.7},
+    {"from": 1, "to": 3, "distance_km": 10.4}
+  ]
+}

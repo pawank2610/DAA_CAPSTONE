@@ -1,0 +1,266 @@
+{
+  "nodes": [
+    {
+      "node_id": 0,
+      "name": "Central Hub (Depot)",
+      "x": 0.0,
+      "y": 0.0
+    },
+    {
+      "node_id": 1,
+      "name": "North Sector Plaza",
+      "x": 2.5,
+      "y": 8.0
+    },
+    {
+      "node_id": 2,
+      "name": "East River District",
+      "x": 9.0,
+      "y": 5.0
+    },
+    {
+      "node_id": 3,
+      "name": "South Tech Park",
+      "x": 6.0,
+      "y": -7.0
+    },
+    {
+      "node_id": 4,
+      "name": "West Heights",
+      "x": -8.0,
+      "y": 4.0
+    },
+    {
+      "node_id": 5,
+      "name": "Metro Commerce Center",
+      "x": -4.0,
+      "y": -6.0
+    },
+    {
+      "node_id": 6,
+      "name": "Airport Logistics Hub",
+      "x": 12.0,
+      "y": -1.0
+    },
+    {
+      "node_id": 7,
+      "name": "University Campus",
+      "x": -3.0,
+      "y": 10.0
+    },
+    {
+      "node_id": 8,
+      "name": "Harbor Freight Yard",
+      "x": 8.0,
+      "y": 11.0
+    },
+    {
+      "node_id": 9,
+      "name": "Greenfield Suburb",
+      "x": -10.0,
+      "y": -3.0
+    },
+    {
+      "node_id": 10,
+      "name": "Industrial Park West",
+      "x": -7.0,
+      "y": -10.0
+    },
+    {
+      "node_id": 11,
+      "name": "Downtown Financial Square",
+      "x": 1.0,
+      "y": -3.0
+    },
+    {
+      "node_id": 12,
+      "name": "Medical Center Complex",
+      "x": -1.0,
+      "y": 4.0
+    },
+    {
+      "node_id": 13,
+      "name": "Railway Terminal",
+      "x": 4.0,
+      "y": 2.0
+    },
+    {
+      "node_id": 14,
+      "name": "Silicon Hill",
+      "x": 9.0,
+      "y": -9.0
+    }
+  ],
+  "edges": [
+    {
+      "from": 0,
+      "to": 1,
+      "distance_km": 9.6
+    },
+    {
+      "from": 1,
+      "to": 2,
+      "distance_km": 8.2
+    },
+    {
+      "from": 2,
+      "to": 3,
+      "distance_km": 14.2
+    },
+    {
+      "from": 3,
+      "to": 4,
+      "distance_km": 20.5
+    },
+    {
+      "from": 4,
+      "to": 5,
+      "distance_km": 12.4
+    },
+    {
+      "from": 5,
+      "to": 6,
+      "distance_km": 19.3
+    },
+    {
+      "from": 6,
+      "to": 7,
+      "distance_km": 21.4
+    },
+    {
+      "from": 7,
+      "to": 8,
+      "distance_km": 12.7
+    },
+    {
+      "from": 8,
+      "to": 9,
+      "distance_km": 26.2
+    },
+    {
+      "from": 9,
+      "to": 10,
+      "distance_km": 8.8
+    },
+    {
+      "from": 10,
+      "to": 11,
+      "distance_km": 12.2
+    },
+    {
+      "from": 11,
+      "to": 12,
+      "distance_km": 8.4
+    },
+    {
+      "from": 12,
+      "to": 13,
+      "distance_km": 6.2
+    },
+    {
+      "from": 13,
+      "to": 14,
+      "distance_km": 13.9
+    },
+    {
+      "from": 0,
+      "to": 1,
+      "distance_km": 9.2
+    },
+    {
+      "from": 0,
+      "to": 2,
+      "distance_km": 11.3
+    },
+    {
+      "from": 0,
+      "to": 3,
+      "distance_km": 10.1
+    },
+    {
+      "from": 0,
+      "to": 4,
+      "distance_km": 9.8
+    },
+    {
+      "from": 0,
+      "to": 5,
+      "distance_km": 7.9
+    },
+    {
+      "from": 0,
+      "to": 11,
+      "distance_km": 3.5
+    },
+    {
+      "from": 0,
+      "to": 12,
+      "distance_km": 4.5
+    },
+    {
+      "from": 0,
+      "to": 13,
+      "distance_km": 4.9
+    },
+    {
+      "from": 1,
+      "to": 7,
+      "distance_km": 7.0
+    },
+    {
+      "from": 1,
+      "to": 8,
+      "distance_km": 7.5
+    },
+    {
+      "from": 2,
+      "to": 6,
+      "distance_km": 8.0
+    },
+    {
+      "from": 3,
+      "to": 14,
+      "distance_km": 4.3
+    },
+    {
+      "from": 4,
+      "to": 9,
+      "distance_km": 8.7
+    },
+    {
+      "from": 5,
+      "to": 10,
+      "distance_km": 6.0
+    },
+    {
+      "from": 6,
+      "to": 14,
+      "distance_km": 10.3
+    },
+    {
+      "from": 7,
+      "to": 12,
+      "distance_km": 7.6
+    },
+    {
+      "from": 8,
+      "to": 2,
+      "distance_km": 7.3
+    },
+    {
+      "from": 9,
+      "to": 10,
+      "distance_km": 9.1
+    },
+    {
+      "from": 11,
+      "to": 13,
+      "distance_km": 7.0
+    },
+    {
+      "from": 12,
+      "to": 13,
+      "distance_km": 6.5
+    }
+  ]
+}

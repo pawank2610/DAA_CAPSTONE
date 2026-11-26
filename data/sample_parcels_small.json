@@ -1,0 +1,92 @@
+[
+  {
+    "parcel_id": "PKG-101",
+    "customer_name": "Alice Johnson",
+    "destination_node": 1,
+    "weight": 5,
+    "priority": 5,
+    "deadline_hours": 1.5,
+    "base_fee": 25.0
+  },
+  {
+    "parcel_id": "PKG-102",
+    "customer_name": "Bob Smith",
+    "destination_node": 2,
+    "weight": 8,
+    "priority": 4,
+    "deadline_hours": 3.0,
+    "base_fee": 20.0
+  },
+  {
+    "parcel_id": "PKG-103",
+    "customer_name": "Charlie Davis",
+    "destination_node": 3,
+    "weight": 3,
+    "priority": 2,
+    "deadline_hours": 6.0,
+    "base_fee": 12.0
+  },
+  {
+    "parcel_id": "PKG-104",
+    "customer_name": "Diana Prince",
+    "destination_node": 4,
+    "weight": 7,
+    "priority": 5,
+    "deadline_hours": 2.0,
+    "base_fee": 30.0
+  },
+  {
+    "parcel_id": "PKG-105",
+    "customer_name": "Evan Wright",
+    "destination_node": 5,
+    "weight": 4,
+    "priority": 3,
+    "deadline_hours": 4.5,
+    "base_fee": 15.0
+  },
+  {
+    "parcel_id": "PKG-106",
+    "customer_name": "Fiona Gallagher",
+    "destination_node": 1,
+    "weight": 6,
+    "priority": 4,
+    "deadline_hours": 2.5,
+    "base_fee": 22.0
+  },
+  {
+    "parcel_id": "PKG-107",
+    "customer_name": "George Clark",
+    "destination_node": 2,
+    "weight": 9,
+    "priority": 1,
+    "deadline_hours": 8.0,
+    "base_fee": 10.0
+  },
+  {
+    "parcel_id": "PKG-108",
+    "customer_name": "Hannah Abbott",
+    "destination_node": 3,
+    "weight": 2,
+    "priority": 5,
+    "deadline_hours": 1.0,
+    "base_fee": 35.0
+  },
+  {
+    "parcel_id": "PKG-109",
+    "customer_name": "Ian Malcolm",
+    "destination_node": 4,
+    "weight": 11,
+    "priority": 3,
+    "deadline_hours": 5.0,
+    "base_fee": 18.0
+  },
+  {
+    "parcel_id": "PKG-110",
+    "customer_name": "Julia Roberts",
+    "destination_node": 5,
+    "weight": 5,
+    "priority": 4,
+    "deadline_hours": 3.5,
+    "base_fee": 24.0
+  }
+]

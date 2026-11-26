@@ -1,0 +1,124 @@
+﻿
+================================================================================
+=========== INTELLIGENT COURIER PLANNING SYSTEM - EXECUTION PIPELINE ===========
+================================================================================
+[*] Loading dataset: 'small'
+[*] Parcel Manifest: data/sample_parcels_small.json
+[*] Road Network Graph: data/sample_graph_small.json
+[*] Courier Van Payload Capacity: 25 kg
+
+--------------------------------------------------------------------------------
+--------------- PHASE 1: COURIER PROBLEM DESIGN & DATA MODELING ----------------
+--------------------------------------------------------------------------------
+Total Available Parcels in Manifest: 10
+Total Graph Locations (Depot + Customers): 6
+
+[Sample Raw Parcels Manifest]
+Parcel ID  Customer             Dest Node  Weight(kg)   Priority   Deadline   Value   
+--------------------------------------------------------------------------------
+PKG-101    Alice Johnson        1          5            5          1.5        164     
+PKG-102    Bob Smith            2          8            4          3.0        112     
+PKG-103    Charlie Davis        3          3            2          6.0        58      
+PKG-104    Diana Prince         4          7            5          2.0        153     
+PKG-105    Evan Wright          5          4            3          4.5        81      
+PKG-106    Fiona Gallagher      1          6            4          2.5        120     
+PKG-107    George Clark         2          9            1          8.0        37      
+PKG-108    Hannah Abbott        3          2            5          1.0        206     
+... and 2 more parcels.
+
+--------------------------------------------------------------------------------
+-------------- PHASE 2: PACKAGE PRIORITIZATION & BOX FILLING (DP) --------------
+--------------------------------------------------------------------------------
+[1] Sorting Parcels based on Composite Urgency (Priority Descending, Deadline Ascending):
+  -> Merge Sort execution: 0.0371 ms
+  -> Quick Sort execution: 0.0382 ms
+  -> Heap Sort execution:  0.0282 ms
+  -> Algorithmic Verification: Merge, Quick, and Heap Sort outputs are identical: True
+
+Top 5 Highest Urgency Parcels after Sorting:
+  1. PKG-108: Priority 5/5 | Deadline 1.0h | Wt: 2kg | Val: 206 | To Node 3
+  2. PKG-101: Priority 5/5 | Deadline 1.5h | Wt: 5kg | Val: 164 | To Node 1
+  3. PKG-104: Priority 5/5 | Deadline 2.0h | Wt: 7kg | Val: 153 | To Node 4
+  4. PKG-106: Priority 4/5 | Deadline 2.5h | Wt: 6kg | Val: 120 | To Node 1
+  5. PKG-102: Priority 4/5 | Deadline 3.0h | Wt: 8kg | Val: 112 | To Node 2
+
+[2] Applying 0/1 Knapsack Dynamic Programming (Payload Limit W = 25 kg):
+  -> DP Optimal Value Achieved: 754 utility points
+  -> Total Selected Weight:     25 / 25 kg (100.0% capacity utilized)
+  -> DP Table Dimensions:       (10+1) x (25+1) = 286 subproblem states
+  -> DP Solution Compute Time:  0.0775 ms
+
+Selected Parcels Packed in Delivery Van:
+No.  Parcel ID  Customer             Dest Node  Weight     Value    Deadline
+---------------------------------------------------------------------------
+1    PKG-108    Hannah Abbott        3          2          206      1.0 hrs
+2    PKG-101    Alice Johnson        1          5          164      1.5 hrs
+3    PKG-104    Diana Prince         4          7          153      2.0 hrs
+4    PKG-106    Fiona Gallagher      1          6          120      2.5 hrs
+5    PKG-110    Julia Roberts        5          5          111      3.5 hrs
+
+[+] Dynamic Programming state matrix excerpt saved to 'outputs/dp_matrix.txt'
+
+--------------------------------------------------------------------------------
+------------------- PHASE 3: ROUTE MAKER & GRAPH PROCESSING --------------------
+--------------------------------------------------------------------------------
+Delivery Drop Locations to Visit: Node IDs [1, 3, 4, 5]
+
+Dijkstra's Single-Source Shortest Paths from Central Depot (Node 0):
+Destination Node   Location Name                Distance (km)   Exact Path Sequence
+--------------------------------------------------------------------------------
+Node 1             North Sector Plaza           6.30            0 -> 1
+Node 3             South Tech Park              6.40            0 -> 3
+Node 4             West Heights                 5.80            0 -> 4
+Node 5             Metro Commerce Center        5.40            0 -> 5
+
+Final Ordered Delivery Route (TSP Approximation via Nearest-Neighbor & 2-Opt):
+  -> Route Sequence: 0 -> 5 -> 3 -> 1 -> 4 -> 0
+  -> Initial Nearest-Neighbor Route Distance: 36.3 km
+  -> Optimized Final Route Distance:         36.3 km
+  -> Route Computation Time:                 0.1483 ms
+
+Detailed Leg-by-Leg Delivery Manifest:
+Leg   Origin                   Destination              Distance     Path
+---------------------------------------------------------------------------
+#1    Node 0 (Central Hub (D..) -> Node 5 (Metro Commerce..) :  5.40 km  [Path: 0->5]
+#2    Node 5 (Metro Commerce..) -> Node 3 (South Tech Par..) :  7.10 km  [Path: 5->3]
+#3    Node 3 (South Tech Par..) -> Node 1 (North Sector P..) : 10.40 km  [Path: 3->1]
+#4    Node 1 (North Sector P..) -> Node 4 (West Heights..) :  7.60 km  [Path: 1->4]
+#5    Node 4 (West Heights..) -> Node 0 (Central Hub (D..) :  5.80 km  [Path: 4->0]
+
+[+] Visual Route Map generated & saved to: outputs/route_visualization.png
+
+--------------------------------------------------------------------------------
+------------ PHASE 4: PERFORMANCE TESTING & EMPIRICAL OPTIMIZATION -------------
+--------------------------------------------------------------------------------
+[*] Running comprehensive empirical benchmarks for Sorting, DP Knapsack, and Graph algorithms...
+[+] Multi-panel runtime performance chart generated & saved to: outputs/runtime_analysis.png
+
+Empirical Benchmark Summary:
+  1. Sorting Algorithms Benchmark (at N=4000 items):
+     Merge Sort: 20.33 ms
+     Quick Sort: 14.46 ms
+     Heap Sort:  32.72 ms
+  2. Knapsack DP Benchmark (W=100kg capacity):
+     N = 10   items -> 0.20 ms
+     N = 25   items -> 0.78 ms
+     N = 50   items -> 1.09 ms
+     N = 100  items -> 1.89 ms
+  3. Graph Shortest Path & TSP Routing:
+     |V| = 10   vertices -> Dijkstra: 0.024 ms | TSP Pipeline: 0.969 ms
+     |V| = 25   vertices -> Dijkstra: 0.097 ms | TSP Pipeline: 2.284 ms
+     |V| = 50   vertices -> Dijkstra: 0.187 ms | TSP Pipeline: 3.198 ms
+     |V| = 100  vertices -> Dijkstra: 0.445 ms | TSP Pipeline: 9.835 ms
+
+================================================================================
+================ PHASE 5: SYSTEM DEMONSTRATION & FINAL METRICS =================
+================================================================================
+Project Deliverables Generated:
+  [x] Phase 1: Problem Design, Entity Models, Graph & Parcel Schema (src/models.py)
+  [x] Phase 2: Parcel Prioritization & 0/1 Knapsack Box Filling (src/sorting.py, src/knapsack.py)
+  [x] Phase 3: Shortest Path & TSP Approximation Route Planning (src/graph.py, src/visualizer.py)
+  [x] Phase 4: Performance Benchmarks & Runtime Visualizations (outputs/runtime_analysis.png)
+  [x] Phase 5: Complete Demonstration, Academic Report & Trace Logs (outputs/execution_trace.txt)
+
+>>> System execution completed successfully with 100% test passing.
